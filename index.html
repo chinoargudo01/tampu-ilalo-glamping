@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es" class="mode-domo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tampu Ilaló Glamping · Un refugio geodésico en el bosque</title>
+<meta name="description" content="Tampu Ilaló Glamping: un domo geodésico de lujo y la Cabaña Triangular Cotopaxi, en el bosque del Ilaló, a 40 minutos de Quito. Desayuno, jacuzzi, cena romántica con chef, pilates en pareja y caminatas. Reserva tu experiencia.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LodgingBusiness","name":"Tampu Ilaló Glamping",
+ "description":"Domo geodésico de lujo en el bosque del Ilaló, a 40 minutos de Quito.",
+ "telephone":"+593984551095","email":"tampu.ilalo@gmail.com",
+ "address":{"@type":"PostalAddress","addressLocality":"Angamarca, Ilaló, Quito","addressCountry":"EC"},
+ "geo":{"@type":"GeoCoordinates","latitude":-0.293929,"longitude":-78.427825},
+ "priceRange":"$75 - $169","openingHours":"Mo-Su 00:00-23:59",
+ "sameAs":["https://www.instagram.com/tampu.ilalo.glamping/","https://www.tiktok.com/@tampu.ilalo.glamping"]}
+</script>
+<meta name="theme-color" content="#0d1712">
+<meta property="og:title" content="Tampu Ilaló Glamping">
+<meta property="og:description" content="Desconecta del mundo. Reconecta contigo.">
+<meta property="og:image" content="assets/frames/hd/f000.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Escena: un único lienzo WebGL fijo a pantalla completa -->
+<canvas id="scene" aria-hidden="true" data-only="domo"></canvas>
+
+<!-- Líneas de detalle (capítulo 4) -->
+<svg id="callout-lines" class="callout-lines" aria-hidden="true" data-only="domo"></svg>
+<div id="callout-labels" class="callout-labels" aria-hidden="true" data-only="domo"></div>
+
+<!-- Escena de la Cabaña Triangular (Cabaña Cotopaxi) -->
+<canvas id="scene-cabana" class="scene-cabana" aria-hidden="true" data-only="cabana"></canvas>
+<svg id="cab-lines" class="callout-lines" aria-hidden="true" data-only="cabana"></svg>
+<div id="cab-labels" class="callout-labels" aria-hidden="true" data-only="cabana"></div>
+
+<!-- Interfaz discreta -->
+<header class="topbar">
+  <a class="brand" href="#top" data-goto="0">Tampu Ilaló</a>
+  <nav class="topbar-nav">
+    <a class="topbar-link" href="#info" data-goto-info>La experiencia</a>
+    <a class="topbar-link" href="https://wa.me/593984551095?text=Hola%2C%20quiero%20consultar%20disponibilidad%20para%20el%20Glamping%20Domo." target="_blank" rel="noopener" data-reserva-wa>Reservar</a>
+  </nav>
+</header>
+
+<!-- Selector de alojamiento -->
+<div class="modes" role="tablist" aria-label="Elige tu alojamiento" data-active="domo">
+  <button type="button" role="tab" aria-selected="true" class="is-on" data-mode="domo">Glamping Domo</button>
+  <button type="button" role="tab" aria-selected="false" data-mode="cabana">Cabaña Triangular</button>
+  <i class="modes-ind" aria-hidden="true"></i>
+</div>
+
+<nav class="rail" aria-label="Recorrido" data-only="domo">
+  <ol id="rail-list"></ol>
+  <p class="rail-now" id="rail-now" aria-live="polite"></p>
+</nav>
+<nav class="rail rail-cabana" aria-label="Recorrido de la cabaña" data-only="cabana">
+  <ol id="cab-rail-list"></ol>
+  <p class="rail-now" id="cab-rail-now" aria-live="polite"></p>
+</nav>
+
+<!-- Reloj y temperatura de la cabaña: cambian al caer la noche -->
+<div class="clock" id="cab-clock" aria-hidden="true" data-only="cabana">
+  <span class="clock-time" id="cab-time">17:50</span>
+  <span class="clock-temp" id="cab-temp">15 °C</span>
+</div>
+
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Activar sonido ambiental">
+  <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span class="sound-label">Sonido</span>
+</button>
+
+<div class="scroll-cue" id="scroll-cue" aria-hidden="true">
+  <span>Desliza para descubrir</span>
+  <i></i>
+</div>
+
+<div class="final" id="final" data-only="domo">
+  <a class="cta" href="https://wa.me/593984551095?text=Hola%2C%20quiero%20consultar%20disponibilidad%20para%20el%20Glamping%20Domo." target="_blank" rel="noopener" data-reserva-wa>Reserva tu experiencia</a>
+</div>
+<div class="final" id="final-cabana" data-only="cabana">
+  <a class="cta" href="https://wa.me/593984551095?text=Hola%2C%20quiero%20consultar%20disponibilidad%20para%20la%20Caba%C3%B1a%20Triangular." target="_blank" rel="noopener" data-reserva-wa>Reserva tu experiencia</a>
+</div>
+
+<!-- Carga -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <p class="loader-name">Tampu Ilaló</p>
+  <div class="loader-line"><span id="loader-bar"></span></div>
+</div>
+<div class="stream" aria-hidden="true"><span id="stream-bar"></span></div>
+<div class="veil" id="veil" aria-hidden="true">
+  <p class="loader-name" id="veil-name">Cabaña Cotopaxi</p>
+  <div class="loader-line"><span id="veil-bar"></span></div>
+</div>
+
+<!-- Contenido real (lectores de pantalla y buscadores) + pista de scroll -->
+<main id="track" class="track" data-only="domo">
+  <section id="top" class="chapter"><h1>Tampu Ilaló Glamping</h1></section>
+  <section class="chapter"><h2>La desconexión</h2><p>Lejos del ruido. Cerca de ti.</p></section>
+  <section class="chapter"><h2>El descubrimiento</h2><p>Un espacio donde la naturaleza te envuelve.</p></section>
+  <section class="chapter"><h2>Los detalles</h2><ul><li>Diseño geodésico</li><li>Ventanas panorámicas</li><li>Habitación acogedora</li></ul></section>
+  <section class="chapter"><h2>Cae la noche</h2><p>Cuando el bosque se duerme…</p></section>
+  <section class="chapter"><h2>Se encienden las luces</h2><p>Tu refugio cobra vida.</p></section>
+  <section class="chapter"><h2>El refugio</h2><p>Desconecta del mundo. Reconecta contigo.</p></section>
+</main>
+<main id="track-cabana" class="track" data-only="cabana">
+  <section class="cchapter"><h1>Cabaña Cotopaxi · Cabaña Triangular</h1></section>
+  <section class="cchapter"><h2>Lejos de todo</h2></section>
+  <section class="cchapter"><h2>Una cabaña. Un bosque.</h2></section>
+  <section class="cchapter"><h2>Los detalles</h2><ul><li>Ventanal triangular</li><li>Balcón con plantas</li><li>Terraza elevada</li></ul></section>
+  <section class="cchapter"><h2>Nadie más.</h2></section>
+  <section class="cchapter"><h2>Cae la noche.</h2></section>
+  <section class="cchapter"><h2>Se encienden las luces.</h2></section>
+  <section class="cchapter"><h2>Tu refugio te espera.</h2></section>
+</main>
+
+<!-- La experiencia Tampu: información real del negocio -->
+<div class="info" id="info">
+  <section class="info-intro" aria-labelledby="t-intro" data-only="domo">
+    <img class="info-logo" src="assets/fotos/logo-tampu-glamping.png" alt="Tampu Glamping" width="607" height="152" loading="lazy">
+    <p class="kicker">#experienciaTampu</p>
+    <h2 id="t-intro">Un domo geodésico en el&nbsp;bosque del&nbsp;Ilaló</h2>
+    <p class="lead">Una experiencia única con la naturaleza, a 40&nbsp;minutos de Quito. Un domo con acabados de lujo y variados servicios para disfrutar plenamente del bosque, pensado para familias, parejas y amigos.</p>
+    <figure class="cab-photo reveal"><img src="assets/fotos/domo-intro.webp" alt="El domo geodésico entre eucaliptos, con jardín, muros de piedra y parrilla" width="1152" height="864" loading="lazy"></figure>
+  </section>
+
+  <section class="info-intro intro-cabana" aria-labelledby="t-intro-cab" data-only="cabana">
+    <img class="info-logo" src="assets/fotos/logo-tampu-glamping.png" alt="Tampu Glamping" width="607" height="152" loading="lazy">
+    <p class="kicker">Cabaña Cotopaxi</p>
+    <h2 id="t-intro-cab">La Cabaña Triangular</h2>
+    <p class="lead">Una cabaña triangular elevada entre los eucaliptos del Ilaló, a 40&nbsp;minutos de Quito: ventanal al bosque, balcón con plantas y terraza elevada.</p>
+    <figure class="cab-photo reveal"><img src="assets/cabana/cabana-foto.webp" alt="La Cabaña Triangular entre eucaliptos, con su ventanal y la terraza elevada" width="1400" height="1050" loading="lazy"></figure>
+    <div class="intro-actions">
+      <a class="cta" href="https://www.google.com/maps?q=-0.293829,-78.427742" target="_blank" rel="noopener">Cómo llegar</a>
+      <a class="cta cta-solid-inline" href="https://wa.me/593984551095?text=Hola%2C%20quiero%20consultar%20disponibilidad%20para%20la%20Caba%C3%B1a%20Triangular." target="_blank" rel="noopener" data-reserva-wa>Reserva tu experiencia</a>
+    </div>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-cab-galeria" data-only="cabana">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · La cabaña</p>
+      <h2 id="t-cab-galeria">Así es tu cabaña</h2>
+    </header>
+    <div class="gallery gallery-cab">
+      <figure class="c-b reveal"><img src="assets/fotos/cab-bano.webp" alt="Lavabo de cerámica sobre encimera de madera" width="895" height="1120" loading="lazy"><figcaption>Baño</figcaption></figure>
+      <figure class="c-c reveal"><img src="assets/fotos/cab-ducha.webp" alt="Ducha junto a un ventanal abierto al bosque" width="864" height="1146" loading="lazy"><figcaption>Ducha con vista al bosque</figcaption></figure>
+      <figure class="c-d reveal"><img src="assets/fotos/cab-cocina.webp" alt="Cocina con encimera de madera, hornilla y fregadero" width="863" height="1141" loading="lazy"><figcaption>Cocina equipada</figcaption></figure>
+      <figure class="c-e reveal"><img src="assets/fotos/cab-lateral.webp" alt="La cabaña vista de lado, con el sol de la tarde entre las hojas" width="831" height="1248" loading="lazy"><figcaption>Luz de la tarde</figcaption></figure>
+      <figure class="c-f reveal"><img src="assets/fotos/cab-jacuzzi.webp" alt="Pareja en el jacuzzi frente al bosque de eucaliptos" width="864" height="1162" loading="lazy"><figcaption>Jacuzzi frente al bosque</figcaption></figure>
+      <figure class="c-a reveal"><img src="assets/fotos/cab-interior.webp" alt="Interior de la cabaña de noche: sala, comedor, cocina y altillo bajo el techo triangular" width="768" height="1024" loading="lazy"><figcaption>Sala, comedor y cocina</figcaption></figure>
+      <figure class="c-g reveal"><img src="assets/fotos/cab-ladera.webp" alt="La cabaña sobre la ladera, entre troncos altos" width="831" height="1248" loading="lazy"><figcaption>En la ladera del bosque</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-incluye-cab" data-only="cabana">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · Incluido en tu estancia</p>
+      <h2 id="t-incluye-cab">Todo lo que necesitas, nada que te sobre</h2>
+    </header>
+    <ul class="amenities">
+      <li>Desayuno</li>
+      <li>Jacuzzi</li>
+      <li>Wifi</li>
+      <li>Zona exterior</li>
+      <li>Cocina equipada</li>
+      <li>Cama</li>
+      <li>Sofá</li>
+      <li>Refrigeradora</li>
+      <li>Vista</li>
+    </ul>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-refugio" data-only="domo">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · El refugio</p>
+      <h2 id="t-refugio">Así es tu domo</h2>
+    </header>
+    <div class="gallery">
+      <figure class="g-a reveal"><img src="assets/fotos/vista-domo.webp" alt="Vista panorámica desde el interior del domo geodésico hacia el bosque" width="1024" height="770" loading="lazy"><figcaption>Ventanas panorámicas al bosque</figcaption></figure>
+      <figure class="g-b reveal"><img src="assets/fotos/habitacion.webp" alt="Cama de matrimonio con acabados de madera dentro del domo" width="1024" height="770" loading="lazy"><figcaption>Tu habitación</figcaption></figure>
+      <figure class="g-c reveal"><img src="assets/fotos/jacuzzi.webp" alt="Jacuzzi de piedra y madera al aire libre junto al domo" width="1024" height="770" loading="lazy"><figcaption>Jacuzzi privado</figcaption></figure>
+      <figure class="g-d reveal"><img src="assets/fotos/bano.webp" alt="Baño con lavabo de cerámica y espejo orgánico" width="1024" height="770" loading="lazy"><figcaption>Baño privado</figcaption></figure>
+      <figure class="g-e reveal"><img src="assets/fotos/domo.webp" alt="El domo geodésico entre eucaliptos, con muros de piedra en primer plano" width="1024" height="770" loading="lazy"><figcaption>Entre eucaliptos y muros de piedra</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-incluye" data-only="domo">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · Incluido en tu estancia</p>
+      <h2 id="t-incluye">Todo lo que necesitas, nada que te sobre</h2>
+    </header>
+    <ul class="amenities">
+      <li>Desayuno</li>
+      <li>Jacuzzi privado</li>
+      <li>Parrilla</li>
+      <li>Parqueadero</li>
+      <li>Dos camas</li>
+      <li>Toallas</li>
+      <li>Wifi</li>
+    </ul>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-aventura" data-only="domo">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · Actividades extras</p>
+      <h2 id="t-aventura">Haz tu estadía aún más especial</h2>
+      <p class="block-text">Estamos en las laderas del Ilaló, con vista al valle de los Chillos, al Pasochoa y al Cotopaxi. Completa tu experiencia con nuestras actividades extras, bajo reserva.</p>
+    </header>
+    <div class="activities">
+      <article class="activity reveal"><img src="assets/fotos/act-domo-deco.webp" alt="El domo de noche, decorado con velas y una mesa para dos junto a la fogata" width="864" height="1152" loading="lazy"><h3>Decoraciones personalizadas</h3><p>Preparamos el domo para tu ocasión especial.</p><span class="dur">Bajo reserva</span></article>
+      <article class="activity reveal"><img src="assets/fotos/act-cena.webp" alt="Pareja brindando con vino en una mesa con velas y rosas" width="900" height="1350" loading="lazy"><h3>Cena romántica</h3><p>Tres tiempos con chef privado.</p><span class="dur">Bajo reserva</span></article>
+      <article class="activity reveal"><img src="assets/fotos/act-pilates.webp" alt="Pareja haciendo pilates sobre una terraza de madera" width="900" height="985" loading="lazy"><h3>Pilates en pareja</h3><p>Una sesión para moverse juntos al aire libre.</p><span class="dur">Bajo reserva</span></article>
+      <article class="activity reveal"><img src="assets/fotos/act-caminata.webp" alt="Pareja caminando por un sendero del bosque con su perro" width="864" height="1151" loading="lazy"><h3>Caminata outdoor</h3><p>Senderos del Ilaló y sus alrededores.</p><span class="dur">Bajo reserva</span></article>
+    </div>
+    <p class="note"><strong>¡Novedad!</strong> Tenemos opciones de comida para complementar tu estadía. Solicita el menú disponible.</p>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-aventura-cab" data-only="cabana">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · Actividades extras</p>
+      <h2 id="t-aventura-cab">Haz tu estadía aún más especial</h2>
+      <p class="block-text">Estamos en las laderas del Ilaló, con vista al valle de los Chillos, al Pasochoa y al Cotopaxi. Completa tu experiencia con nuestras actividades extras, bajo reserva.</p>
+    </header>
+    <div class="activities">
+      <article class="activity reveal"><img src="assets/fotos/act-cab-deco.webp" alt="Interior de la cabaña decorado con velas, luces y pétalos de rosa" width="864" height="1152" loading="lazy"><h3>Decoraciones personalizadas</h3><p>Preparamos la cabaña para tu ocasión especial.</p><span class="dur">Bajo reserva</span></article>
+      <article class="activity reveal"><img src="assets/fotos/act-cab-cena.webp" alt="Mesa de la cabaña con vino, tabla de quesos y embutidos" width="864" height="1138" loading="lazy"><h3>Cena romántica</h3><p>Tres tiempos con chef privado.</p><span class="dur">Bajo reserva</span></article>
+      <article class="activity reveal"><img src="assets/fotos/act-pilates.webp" alt="Pareja haciendo pilates sobre una terraza de madera" width="900" height="985" loading="lazy"><h3>Pilates en pareja</h3><p>Una sesión para moverse juntos al aire libre.</p><span class="dur">Bajo reserva</span></article>
+      <article class="activity reveal"><img src="assets/fotos/act-caminata.webp" alt="Pareja caminando por un sendero del bosque con su perro" width="864" height="1151" loading="lazy"><h3>Caminata outdoor</h3><p>Senderos del Ilaló y sus alrededores.</p><span class="dur">Bajo reserva</span></article>
+    </div>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-tarifas" data-only="domo">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · Tarifas</p>
+      <h2 id="t-tarifas">Tarifas del Glamping Domo</h2>
+    </header>
+    <div class="price-table reveal">
+      <table>
+        <caption>Costo por pareja, por noche</caption>
+        <tbody>
+          <tr><th scope="row">Lunes y martes</th><td><span>$</span>75</td></tr>
+          <tr><th scope="row">Miércoles, jueves y domingo</th><td><span>$</span>85</td></tr>
+          <tr><th scope="row">Viernes</th><td><span>$</span>120</td></tr>
+          <tr><th scope="row">Sábado</th><td><span>$</span>155</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="price-notes">
+      <li>Persona adicional: $20 por adulto · $10 por niño.</li>
+      <li>Capacidad máxima recomendada: 4 adultos.</li>
+      <li>Los precios incluyen limpieza.</li>
+    </ul>
+  </section>
+
+  <section class="info-block" aria-labelledby="t-tarifas-cab" data-only="cabana">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · Tarifas</p>
+      <h2 id="t-tarifas-cab">Tarifas de la Cabaña Triangular</h2>
+    </header>
+    <div class="price-table reveal">
+      <table>
+        <caption>Costo por pareja, por noche</caption>
+        <tbody>
+          <tr><th scope="row">Lunes y martes</th><td><span>$</span>75</td></tr>
+          <tr><th scope="row">Miércoles, jueves y domingo</th><td><span>$</span>85</td></tr>
+          <tr><th scope="row">Viernes</th><td><span>$</span>125</td></tr>
+          <tr><th scope="row">Sábado</th><td><span>$</span>169</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="price-notes">
+      <li>Entrada: 3 p. m. · Salida: 12 del mediodía.</li>
+      <li>Persona extra: $15.</li>
+      <li>Feriados y fechas festivas tienen otro valor.</li>
+      <li>No hay cambios ni devoluciones.</li>
+    </ul>
+  </section>
+
+  <section class="info-block story" aria-labelledby="t-historia">
+    <figure class="story-img reveal"><img src="assets/fotos/entorno.webp" alt="Bosque del Ilaló con montañas al fondo bajo el cielo azul" width="1024" height="1024" loading="lazy"></figure>
+    <div class="story-text">
+      <p class="kicker"><span class="kn"></span> · Nuestra historia</p>
+      <h2 id="t-historia">Tampu: alojamiento, parada, refugio</h2>
+      <p>Tampu nació como una idea: la de un joven emprendedor de 19 años, apasionado de la naturaleza y del camping, que se enamoró del glamping. Después de mucho esfuerzo encontramos la ubicación perfecta y construimos una estructura personalizada y un alojamiento único. Hoy nos emociona ver a nuestros huéspedes disfrutar de la experiencia Tampu.</p>
+      <p class="quote">«Tampu» viene del quechua y significa <em>alojamiento</em> o <em>parada</em>: los lugares de descanso donde los viajeros encontraban comida y refugio.</p>
+    </div>
+  </section>
+
+  <section class="info-block contact" aria-labelledby="t-contacto">
+    <header class="block-head">
+      <p class="kicker"><span class="kn"></span> · Cómo llegar y contacto</p>
+      <h2 id="t-contacto">Te esperamos en las faldas del&nbsp;Ilaló</h2>
+    </header>
+    <div class="contact-grid">
+      <div class="contact-col">
+        <h3>Dónde estamos</h3>
+        <p>Angamarca · Ilaló, Quito, Ecuador.<br>A 40 minutos de Quito, en las faldas del Ilaló, en el valle de los Chillos.</p>
+        <a class="link" href="https://www.google.com/maps?q=-0.293929,-78.427825" target="_blank" rel="noopener" data-only="domo">Ver en Google Maps</a>
+        <a class="link" href="https://www.google.com/maps?q=-0.293829,-78.427742" target="_blank" rel="noopener" data-only="cabana">Cómo llegar a la Cabaña Triangular</a>
+      </div>
+      <div class="contact-col">
+        <h3>Escríbenos</h3>
+        <ul class="contact-list">
+          <li><a href="https://wa.me/593984551095" target="_blank" rel="noopener">WhatsApp · +593 98 455 1095</a></li>
+          <li><a href="mailto:tampu.ilalo@gmail.com">tampu.ilalo@gmail.com</a></li>
+          <li><a href="https://www.instagram.com/tampu.ilalo.glamping/" target="_blank" rel="noopener">Instagram · @tampu.ilalo.glamping</a></li>
+          <li><a href="https://www.tiktok.com/@tampu.ilalo.glamping" target="_blank" rel="noopener">TikTok · @tampu.ilalo.glamping</a></li>
+        </ul>
+        <p class="muted">Atención 24/7, todos los días del año.</p>
+      </div>
+    </div>
+    <div class="contact-cta">
+      <a class="cta cta-solid-inline" href="https://wa.me/593984551095?text=Hola%2C%20quiero%20consultar%20disponibilidad%20para%20el%20Glamping%20Domo." target="_blank" rel="noopener" data-reserva-wa>Reserva tu experiencia</a>
+    </div>
+  </section>
+
+  <footer class="info-foot">
+    <p>© Tampu Ilaló Glamping · #experienciaTampu</p>
+    <a href="#top" data-goto="0">Volver al inicio del recorrido ↑</a>
+  </footer>
+</div>
+
+
+<!-- Reservar: recuadro con un único botón a WhatsApp -->
+<dialog id="reserva" class="reserva" aria-labelledby="reserva-title">
+  <div class="reserva-form reserva-box">
+    <button class="reserva-close" type="button" data-close-reserva aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <p class="reserva-kicker" id="reserva-kicker">Glamping Domo</p>
+    <h2 id="reserva-title">Reserva tu experiencia</h2>
+    <p class="reserva-ok-text">Escríbenos por WhatsApp y te confirmamos la disponibilidad para tus fechas.</p>
+    <a class="cta cta-solid" id="reserva-wa" href="https://wa.me/593984551095?text=Hola%2C%20quiero%20consultar%20disponibilidad%20para%20el%20Glamping%20Domo." target="_blank" rel="noopener">Consultar por WhatsApp</a>
+  </div>
+</dialog>
+
+<noscript><p class="noscript">Esta experiencia necesita JavaScript activado.</p></noscript>
+<script src="js/app.js" defer></script>
+<script src="js/cabana.js" defer></script>
+<script src="js/modos.js" defer></script>
+</body>
+</html>
