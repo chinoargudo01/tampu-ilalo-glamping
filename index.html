@@ -2,7 +2,7 @@
 <html lang="es" class="mode-domo">
 <head>
 <meta charset="utf-8">
-<!-- Google (GTM-PJXRVB6V): solo en el dominio real y solo tras aceptar cookies -->
+<!-- Google Analytics (G-1WH8HZ6NM7): solo en el dominio real y solo tras aceptar cookies -->
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -11,8 +11,9 @@ function gtag(){dataLayer.push(arguments);}
   window.__tampuGA = { on: ON, loaded: false, load: function () {
     if (!ON || this.loaded) return; this.loaded = true;
     gtag('js', new Date());
+    gtag('config', 'G-1WH8HZ6NM7');
     var s = document.createElement('script'); s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PJXRVB6V';
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-1WH8HZ6NM7';
     document.head.appendChild(s);
   } };
   try { if (localStorage.getItem('tampu-cookies') === 'si') window.__tampuGA.load(); } catch (e) {}
