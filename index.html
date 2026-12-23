@@ -2,6 +2,22 @@
 <html lang="es" class="mode-domo">
 <head>
 <meta charset="utf-8">
+<!-- Google (GTM-PJXRVB6V): solo en el dominio real y solo tras aceptar cookies -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+(function () {
+  var ON = /(^|\.)tampuilaloglamping\.com$/.test(location.hostname) || /[?&]gatest/.test(location.search);
+  window.__tampuGA = { on: ON, loaded: false, load: function () {
+    if (!ON || this.loaded) return; this.loaded = true;
+    gtag('js', new Date());
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PJXRVB6V';
+    document.head.appendChild(s);
+  } };
+  try { if (localStorage.getItem('tampu-cookies') === 'si') window.__tampuGA.load(); } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tampu Ilaló Glamping · Domo y cabaña con jacuzzi cerca de Quito</title>
 <link rel="canonical" href="https://tampuilaloglamping.com/">
@@ -350,5 +366,35 @@
 <script src="js/app.js" defer></script>
 <script src="js/cabana.js" defer></script>
 <script src="js/modos.js" defer></script>
+<div class="cookie-aviso" id="cookie-aviso" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Usamos cookies de Google para saber cuántas visitas recibimos y mejorar la web.</p>
+  <div class="cookie-botones">
+    <button type="button" class="cookie-no" data-cookies="no">No, gracias</button>
+    <button type="button" class="cookie-si" data-cookies="si">Aceptar</button>
+  </div>
+</div>
+<script>
+/* Aviso de cookies + medición: clics en reservar por WhatsApp, contacto, cómo llegar y cambio de opción */
+(function () {
+  var GA = window.__tampuGA; if (!GA || !GA.on) return;
+  var aviso = document.getElementById('cookie-aviso'), elegido = null;
+  try { elegido = localStorage.getItem('tampu-cookies'); } catch (e) {}
+  if (!elegido) aviso.hidden = false;
+  aviso.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cookies]'); if (!b) return;
+    try { localStorage.setItem('tampu-cookies', b.dataset.cookies); } catch (e2) {}
+    aviso.hidden = true;
+    if (b.dataset.cookies === 'si') GA.load();
+  });
+  var modo = function () { return document.documentElement.classList.contains('mode-cabana') ? 'cabana' : 'domo'; };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a, [data-mode]'); if (!a) return;
+    if (a.id === 'reserva-wa') gtag('event', 'reservar_whatsapp', { modo: modo() });
+    else if (a.matches('a[href^="https://wa.me/"]:not([data-reserva-wa])')) gtag('event', 'contacto_whatsapp', { modo: modo() });
+    else if (a.matches('a[href*="google.com/maps"]')) gtag('event', 'como_llegar', { modo: modo() });
+    else if (a.dataset.mode && a.dataset.mode !== modo()) gtag('event', 'cambio_opcion', { opcion: a.dataset.mode });
+  }, true);
+})();
+</script>
 </body>
 </html>
